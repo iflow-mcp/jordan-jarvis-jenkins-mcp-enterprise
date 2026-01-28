@@ -1,0 +1,31 @@
+default_instance:
+  id: "default"
+  url: "http://localhost:8080"
+  username: "test"
+  token: "test_token"
+  display_name: "Test Jenkins"
+  description: "Test Jenkins instance"
+  timeout: 30
+  verify_ssl: false
+
+settings:
+  fallback_instance: "default"
+  log_instance_switching: false
+
+vector:
+  disable_vector_search: true
+
+cache:
+  cache_dir: "/tmp/mcp-jenkins-test"
+  max_size_mb: 100
+  retention_days: 1
+  compression: false
+
+server:
+  transport: "stdio"
+  log_level: "ERROR"
+
+cleanup:
+  interval_hours: 24
+  retention_days: 1
+  max_concurrent: 1

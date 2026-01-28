@@ -23,6 +23,9 @@ class JenkinsConnectionManager:
 
     def _initialize_connection(self) -> None:
         """Initialize Jenkins client and HTTP session"""
+        import os
+        test_mode = os.getenv('JENKINS_TEST_MODE', '0') == '1'
+        
         try:
             self._client = jenkins.Jenkins(
                 self.config.url,
@@ -30,12 +33,18 @@ class JenkinsConnectionManager:
                 password=self.config.token,
             )
 
-            # Test connection
-            whoami = self._client.get_whoami()
-            logger.info(f"Connected to Jenkins as: {whoami}")
+            if test_mode:
+                logger.warning(f"Running in TEST MODE - skipping Jenkins connection to {self.config.url}")
+            else:
+                # Test connection
+                whoami = self._client.get_whoami()
+                logger.info(f"Connected to Jenkins as: {whoami}")
 
         except Exception as e:
-            raise JenkinsConnectionError(f"Failed to connect to Jenkins: {e}") from e
+            if test_mode:
+                logger.warning(f"TEST MODE: Ignoring Jenkins connection error: {e}")
+            else:
+                raise JenkinsConnectionError(f"Failed to connect to Jenkins: {e}") from e
 
         # Setup HTTP session for Blue Ocean API
         self._session = requests.Session()
